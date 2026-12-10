@@ -14,3 +14,16 @@ details{padding:.5rem 0;border-top:1px solid var(--rule)}details p{padding:.5rem
 @media(hover:hover) and (pointer:fine){.actions .primary:hover,.price-inquiry:hover{background:#0f5032}.service-switch a:hover{border-bottom-color:var(--blue)}}
 @media(max-width:760px){body{font-size:1rem}main{padding:1rem}.hero,.columns{grid-template-columns:1fr}.hero{padding:1.5rem 0;gap:1.5rem}.hero figure img{height:260px}.hero h1{font-size:2.2rem}.service-switch{gap:.25rem 1rem}.service-switch a{font-size:.9375rem}.columns{gap:0}.columns aside{margin-top:0;padding:1.25rem}.columns section{padding:1.5rem 0}.columns aside section{padding:0}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.actions .primary{grid-column:1/-1}.actions a{padding:.5rem .4rem}.price-lead{font-size:1.25rem}.page-jumps{gap:.25rem 1rem}.page-jumps a{font-size:.9375rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* 2026-12-10 P0：手機底部固定 CTA（只在手機顯示；桌機隱藏） */
+.sticky-cta{display:none}
+@media(max-width:839px){
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:400;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--rule);box-shadow:0 -3px 16px rgba(26,35,50,.12)}
+.sticky-cta--above-nav{bottom:calc(60px + env(safe-area-inset-bottom))}
+.sticky-cta a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;text-decoration:none;border-radius:8px}
+.sticky-cta-line{background:var(--green);color:#fff}
+.sticky-cta-tel{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.sticky-cta a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.has-bottom-nav{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+}

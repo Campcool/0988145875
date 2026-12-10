@@ -256,7 +256,7 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
     <div class="result-box" id="result-box" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">
       <div class="result-svc-tag" id="result-svc-tag"> 居家清潔</div>
       <div class="result-range">
-        <div class="result-min-max" id="result-range">$3,500 ~ $5,000</div>
+        <div class="result-min-max" id="result-range">$2,500</div>
         <div class="result-unit" id="result-unit">元（含工資＋耗材，不另收費）</div>
       </div>
       <div class="result-note-bar" id="result-note">
@@ -290,7 +290,8 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
       </div>
       <div style="font-size:13px;color:var(--mid);line-height:1.7">
         • 4 小時方案：<strong style="color:var(--blue)">$2,500</strong>（約 20 坪以內）<br>
-        • 每增加 1 小時：+$500<br>
+        • 每增加 1 小時：+$625<br>
+        • 6 小時方案：<strong style="color:var(--blue)">$3,750</strong>｜8 小時方案：<strong style="color:var(--blue)">$5,000</strong><br>
         • 含：全室清掃、廚房、衛浴、窗台<br>
         • 不含：冰箱內部、烤箱內部（可加購）
       </div>
@@ -305,6 +306,7 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
         • 包工估價，依坪數與狀況報總價<br>
         • 約 <strong style="color:var(--blue)">$200–$350/坪</strong>，最低 $3,500 起<br>
         • 含：全室深層清潔含死角、溝縫<br>
+        • 不含：冰箱內部、烤箱內部（可加購）<br>
         • 大掃除通常安排 2 師傅同行提升效率
       </div>
     </div>
@@ -318,7 +320,8 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
         • <strong style="color:var(--blue)">$400–$1,000/坪</strong>（依工程複雜度）<br>
         • 輕整修細清約 $400–$600/坪<br>
         • 全室翻新細清約 $700–$1,000/坪<br>
-        • 含：矽利康、水泥痕、玻璃膠跡清除
+        • 含：矽利康、水泥痕、玻璃膠跡清除<br>
+        • 不含：家具搬運、裝潢工程修復
       </div>
     </div>
 
@@ -331,6 +334,7 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
         • 包工估價，依坪數與狀況報總價<br>
         • 約 <strong style="color:var(--blue)">$200–$350/坪</strong>，最低 $3,000 起<br>
         • 含：全室深清、廚衛徹底清潔、窗框<br>
+        • 不含：冰箱內部、冷氣清洗（可加購）<br>
         • 可配合交屋時程彈性排班
       </div>
     </div>
@@ -344,6 +348,7 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
         • 依空間性質與現況報總價<br>
         • 約 <strong style="color:var(--blue)">$100–$200/坪</strong>，最低 $3,000 起<br>
         • 含：地板、玻璃、辦公設備外部<br>
+        • 不含：地毯深洗、地板打蠟（可加購）<br>
         • 可依需求安排平日夜間或假日施工
       </div>
     </div>
@@ -431,13 +436,13 @@ var SVC_CONFIG = {
     calc: function(sz) {
       // Per-hour model: 4h = 2500, each 5 sqm ≈ +1hr
       var hours = Math.max(4, 4 + Math.ceil((sz - 20) / 5));
-      var lo = 2500 + Math.max(0, hours - 4) * 450;
-      var hi = 2500 + Math.max(0, hours - 4) * 600;
+      var lo = 2500 + Math.max(0, hours - 4) * 625;
+      var hi = 2500 + Math.max(0, hours - 4) * 625;
       return { lo: lo, hi: hi, hours: hours };
     },
     detail: function(sz, r) {
       return '<strong>估算依據：</strong> ' + sz + ' 坪 → 約需 ' + r.hours + ' 小時<br>'
-           + '基本 4 小時 $2,500，每增加 1 小時 +$450–$600<br>'
+           + '基本 4 小時 $2,500，6 小時 $3,750、8 小時 $5,000，每增加 1 小時 +$625<br>'
            + '<strong>含：</strong>全室清掃、廚房、衛浴、窗台、家電外部';
     },
     extras: [
@@ -652,7 +657,7 @@ function calculate() {
   var totalHi = r.hi + extraHi;
 
   document.getElementById('result-svc-tag').textContent = cfg.label + '・' + currentSize + (currentSvc === 'sofa' ? ' 組件／坪' : ' 坪');
-  document.getElementById('result-range').textContent = formatMoney(totalLo) + ' ~ ' + formatMoney(totalHi);
+  document.getElementById('result-range').textContent = totalLo === totalHi ? formatMoney(totalLo) : formatMoney(totalLo) + ' ~ ' + formatMoney(totalHi);
   document.getElementById('result-unit').textContent = cfg.unit;
   document.getElementById('result-detail').innerHTML = cfg.detail(currentSize, r)
     + (extraLo > 0 ? '<br><br><strong>加項：</strong>+' + formatMoney(extraLo) + '~' + formatMoney(extraHi) : '');
@@ -678,5 +683,9 @@ function calculate() {
 renderExtras(SVC_CONFIG['home']);
 </script>
 
+<nav class="sticky-cta" aria-label="快速聯絡">
+  <a class="sticky-cta-line" href="https://line.me/R/oaMessage/@117adltu/?%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E5%82%B3%E7%85%A7%E7%89%87%E8%AB%AE%E8%A9%A2%E6%B8%85%E6%BD%94%E4%BC%B0%E5%83%B9%E3%80%82">LINE 傳照片詢價</a>
+  <a class="sticky-cta-tel" href="tel:0988145875">打電話 0988-145-875</a>
+</nav>
 </body>
 </html>

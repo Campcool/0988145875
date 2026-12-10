@@ -1812,7 +1812,7 @@ footer a { color: var(--sky); text-decoration: none; display: inline-flex; align
 <link rel="stylesheet" href="redesign.css?v=20261128">
 <noscript><style>.page,.svc-body{display:block}.desktop-nav,.bottom-nav,.service-choice,.service-more,.float-group,.bk-form-disclosure,.service-actions a[data-booking-service]{display:none!important}.price-section{display:block!important}.price-section[hidden]{display:block!important}</style></noscript>
 </head>
-<body>
+<body class="has-bottom-nav">
 <a class="jmj-skip" href="#main-content">跳到主要內容</a>
 
 <noscript><p class="nojs-note">可直接閱讀服務與收費；<a href="https://line.me/R/ti/p/@117adltu">用 LINE 詢問</a> 或 <a href="tel:0988145875">撥打 0988-145-875</a>。案例照片需要 JavaScript 載入。</p></noscript>
@@ -1850,10 +1850,11 @@ footer a { color: var(--sky); text-decoration: none; display: inline-flex; align
 <p class="hero-rate">居家清潔 <strong>4 小時 $2,500 起</strong><br>裝潢細清・大掃除依屋況估價</p>
         <div class="hero-btns">
           <a class="hbtn-line" href="https://line.me/R/oaMessage/@117adltu/?%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E5%82%B3%E7%85%A7%E7%89%87%E8%AB%AE%E8%A9%A2%E6%B8%85%E6%BD%94%E4%BC%B0%E5%83%B9%E3%80%82" data-line-photo="true">
-            LINE 傳照片估價
+            LINE 傳照片問價錢
           </a>
           <a class="hbtn-calc" href="#services">看服務與收費方式</a>
         </div>
+        <p class="hero-promise">估多少收多少，絕不現場加價</p>
         <p class="hero-next">開啟 LINE 後傳照片；還不確定坪數，也可以先問。</p>
       </div>
 <figure class="hero-media field-photo">
@@ -2179,7 +2180,7 @@ footer a { color: var(--sky); text-decoration: none; display: inline-flex; align
       <div class="svc-item open" id="service-home" aria-expanded="true">
         <h3 class="svc-heading"><button type="button" class="svc-head" onclick="toggleSvc(this.closest('.svc-item'))" aria-expanded="true" aria-controls="service-home-body"><span class="svc-head-text"><span class="svc-title">居家清潔</span><span class="price-tag">$2,500 / 4小時</span></span><span class="svc-arrow" aria-hidden="true"></span></button></h3>
         <div class="svc-body" id="service-home-body">
-          <p>採計時制，基本4小時 $2,500，師傅自備清潔工具到府服務。超時部分依比例計算，可彈性搭配需求，也可依坪數包價，詳見報價頁。</p>
+          <p>採計時制，基本4小時 $2,500，師傅自備清潔工具到府服務。超時每小時 $625，可彈性搭配需求，也可依坪數包價，詳見報價頁。</p>
           <ul>
             <li>廚房：爐台、抽油煙機外部、流理台、磁磚擦拭</li>
             <li>浴室：馬桶、洗手台、浴缸、鏡面、地板深清</li>
@@ -2399,6 +2400,7 @@ footer a { color: var(--sky); text-decoration: none; display: inline-flex; align
         <div class="hc-note">超過基本時數後加計</div>
       </div>
     </div>
+    <ul class="ptab-note"><li>含：全室清掃、廚房、衛浴、窗台、家電外部，師傅自備工具與耗材；不含：冰箱內部、烤箱內部（可加購）。</li></ul>
 
     <div class="price-inquiry">
       <p>不知道選幾小時？先說明想清的空間與重點，確認適合的方案。</p>
@@ -2467,6 +2469,7 @@ footer a { color: var(--sky); text-decoration: none; display: inline-flex; align
       <small>開啟 LINE 後補照片與需求，確認傳送。</small>
     </div>
     <ul class="ptab-note">
+      <li>含：全室深層清潔、死角溝縫、廚衛徹底清潔、窗框、移動家具與洗窗；不含：冰箱內部、烤箱內部（可加購）。</li>
       <li>價格區間依家具數量、窗戶數量、汙染程度而定</li>
       <li>大掃除通常以包工方式進行，到府評估後報總價</li>
       <li>農曆年前45日內清潔費用，依牌價調漲20%</li>
@@ -2543,6 +2546,7 @@ footer a { color: var(--sky); text-decoration: none; display: inline-flex; align
       <small>開啟 LINE 後補照片與需求，確認傳送。</small>
     </div>
     <ul class="ptab-note">
+      <li>含：矽利康、水泥痕、玻璃膠跡清除、櫃體與玻璃清潔；不含：家具搬運、裝潢工程修復。</li>
       <li>坪數為室內實際坪數，含衛浴、陽台、儲藏室</li>
       <li>費用評估標準：窗戶與系統櫃多寡、施工品質與作業難易度、傢俱多寡與污染程度</li>
       <li>建議到府現場評估後再報總價，以上為參考區間</li>
@@ -2581,6 +2585,7 @@ footer a { color: var(--sky); text-decoration: none; display: inline-flex; align
         <div class="pc-unit">依坪數與狀況</div>
         <div class="pc-divider"></div>
         <p class="pc-note-text">協助恢復租屋原狀，以通過房東驗收為目標。一般套房（10坪以下）約 $2,500–$4,000，整層住家依坪數估算。</p>
+        <p class="pc-note-text">含：全室深清、廚衛徹底清潔、窗框；不含：冰箱內部、冷氣清洗（可加購）。</p>
         <div class="price-inquiry">
       <p>告訴我們地區、空間與希望時間，確認安排方式。</p>
       <a class="price-inquiry-link" href="https://line.me/R/oaMessage/@117adltu/?%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E8%A9%A2%E5%95%8F%E3%80%8C%E9%80%80%E7%A7%9F%E6%89%93%E6%8E%83%E3%80%8D%E3%80%82%E6%88%91%E6%9C%83%E8%A3%9C%E4%B8%8A%E7%8F%BE%E5%A0%B4%E7%85%A7%E7%89%87%E3%80%81%E6%9C%8D%E5%8B%99%E5%9C%B0%E5%8D%80%E8%88%87%E5%B8%8C%E6%9C%9B%E6%97%A5%E6%9C%9F%EF%BC%8C%E8%AB%8B%E5%8D%94%E5%8A%A9%E7%A2%BA%E8%AA%8D%E9%81%A9%E5%90%88%E7%9A%84%E6%B8%85%E6%BD%94%E7%AF%84%E5%9C%8D%E3%80%81%E8%B2%BB%E7%94%A8%E8%88%87%E5%8F%AF%E5%AE%89%E6%8E%92%E6%99%82%E9%96%93%E3%80%82" data-line-context="pricing_inquiry">詢問退租打掃 <span aria-hidden="true">→</span></a>
@@ -3373,5 +3378,9 @@ function resetBookingForm() {
   }
 })();
 </script>
+<nav class="sticky-cta sticky-cta--above-nav" aria-label="快速聯絡">
+  <a class="sticky-cta-line" href="https://line.me/R/oaMessage/@117adltu/?%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E5%82%B3%E7%85%A7%E7%89%87%E8%AB%AE%E8%A9%A2%E6%B8%85%E6%BD%94%E4%BC%B0%E5%83%B9%E3%80%82">LINE 傳照片詢價</a>
+  <a class="sticky-cta-tel" href="tel:0988145875">打電話 0988-145-875</a>
+</nav>
 </body>
 </html>
