@@ -18,9 +18,21 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     assert(await page.locator('.hero').evaluate(el => el.querySelector('.price-lead').getBoundingClientRect().bottom <= el.querySelector('.actions').getBoundingClientRect().top))
     assert(await page.locator('.hero figure img').evaluate(img => img.complete && img.naturalWidth > 0 && getComputedStyle(img).objectFit === 'contain' && Math.abs(Number(img.getAttribute('width')) / Number(img.getAttribute('height')) - img.naturalWidth / img.naturalHeight) < .001))
     for (const target of ['service-scope','service-price','service-prepare','service-faq']) {
-      await page.locator(`.page-jumps a[href="#${target}"]`).focus()
-      await page.keyboard.press('Enter')
+      const jump = page.locator(`.page-jumps a[href="#${target}"]`)
+      await jump.focus()
+      assert(await jump.evaluate(el => document.activeElement === el), `Jump link must have keyboard focus: ${target}`)
+      // The native fragment navigation can settle after the key event resolves.
+      await Promise.all([
+        page.waitForURL(url => url.hash === '#'+target),
+        page.keyboard.press('Enter'),
+      ])
       assert.equal(new URL(page.url()).hash,'#'+target)
+      await page.waitForFunction(id => {
+        const section = document.getElementById(id)
+        if (!section) return false
+        const rect = section.getBoundingClientRect()
+        return rect.top >= 0 && rect.top < window.innerHeight
+      }, target)
       assert(await page.locator('#'+target).isVisible())
     }
     await page.locator('#service-faq summary').first().focus(); await page.keyboard.press('Enter')
