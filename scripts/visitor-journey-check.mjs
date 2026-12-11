@@ -39,6 +39,7 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     assert.equal(await page.locator('#service-faq details').first().getAttribute('open'),'')
     await page.locator('.hero .prepare-link').click()
     await page.locator('#booking-form-details[open]').waitFor()
+    await page.waitForFunction(expected => document.getElementById('bk-service')?.value === expected, service)
     assert.equal(await page.locator('#bk-service').inputValue(),service)
     assert.equal(await page.locator('#bk-name').inputValue(),'')
     assert.equal(await page.locator('#bk-note').inputValue(),'')
