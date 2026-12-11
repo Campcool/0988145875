@@ -181,6 +181,33 @@ await run(async (page, base, width, output, browser) => {
   assert.equal(log.filter(x => /quote_prepared|conversion|generate_lead|booking_form_submit/.test(x.name)).length, 0)
 
   await page.goto(base + '/calculator.html')
+  const serviceDate = page.locator('#service-date')
+  const calcButton = page.locator('.calc-btn')
+  const calcRange = page.locator('#result-range')
+  for (const [date, expected] of [
+    ['2026-12-18', '$2,500'], ['2026-12-19', '請先詢價'], ['2026-12-20', '$3,000'],
+    ['2027-02-20', '$3,000'], ['2027-02-21', '請先詢價'], ['2027-02-22', '$2,500']
+  ]) {
+    await serviceDate.fill(date)
+    await calcButton.click()
+    assert.equal(await calcRange.innerText(), expected, date)
+    const estimate = new URL(await page.locator('#estimate-booking-link').getAttribute('href'), base)
+    assert.equal(estimate.searchParams.get('time'), date)
+    assert.equal(estimate.searchParams.get('estimate_low'), expected === '請先詢價' ? null : expected === '$3,000' ? '3000' : '2500')
+  }
+  await serviceDate.fill('2027-02-20')
+  assert.equal(await page.locator('#result-box').evaluate(el => el.classList.contains('show')), false)
+  await page.locator('#size-input').fill('30')
+  await calcButton.click()
+  assert.equal(await calcRange.innerText(), '請先詢價')
+  assert.match(await page.locator('#result-detail').innerText(), /4 小時為 NT\$3,000/)
+  assert.equal(new URL(await page.locator('#estimate-booking-link').getAttribute('href'), base).searchParams.has('estimate_low'), false)
+  await page.locator('[data-svc="deep"]').click()
+  assert.equal(await serviceDate.isVisible(), false)
+  await calcButton.click()
+  assert.match(await calcRange.innerText(), /\$/)
+  await page.locator('[data-svc="home"]').click()
+  await serviceDate.fill('2026-12-18')
   await page.locator('#size-input').fill('30')
   await page.locator('.calc-btn').click()
   assert(await page.locator('#result-box').evaluate(el => el.classList.contains('show')))
@@ -191,6 +218,7 @@ await run(async (page, base, width, output, browser) => {
   assert.equal(new URL(page.url()).searchParams.has('note'), false)
   assert.equal(new URL(page.url()).searchParams.get('utm_source'), 'isolated-regression')
   assert.equal(await page.locator('#bk-size').inputValue(), '30坪')
+  assert.equal(await page.locator('#bk-time').inputValue(), '2026-12-18')
   await page.locator('#bk-name').fill('隔離驗證姓名')
   assert.equal(await page.locator('#bk-name').inputValue(), '隔離驗證姓名')
   await page.locator('#bk-phone').fill('0900000000')

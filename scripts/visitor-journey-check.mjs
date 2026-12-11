@@ -2,7 +2,7 @@ import { assert } from './browser-harness.mjs'
 
 export async function checkVisitorJourney(page, base, width, output, browser) {
   const definitions = [
-    ['home-cleaning','居家清潔','home','4 小時 $2,500 起'],
+    ['home-cleaning','居家清潔','home','平日 4 小時 $2,500｜年前 4 小時 $3,000'],
     ['post-renovation-cleaning','裝潢後清潔','reno','最低 $6,000 起'],
     ['move-in-out-cleaning','退租入住清潔','other','依坪數、髒污與點交需求估價'],
   ]
