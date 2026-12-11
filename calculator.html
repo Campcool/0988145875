@@ -250,13 +250,19 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
       </div>
     </div>
 
+    <div class="calc-field" id="service-date-field">
+      <label class="calc-label" for="service-date">到府服務日期（居家清潔）</label>
+      <input class="calc-input" type="date" id="service-date" required aria-describedby="service-date-note">
+      <p class="size-note" id="service-date-note">請選預計到府日，不是預約送出的日期。2026/12/20～2027/02/20，年前 4 小時 NT$3,000；期間以外的平日 4 小時 NT$2,500。</p>
+    </div>
+
     <button class="calc-btn" type="button" onclick="calculate()"><span aria-hidden="true"></span> 立即試算費用</button>
 
     <!-- Result -->
     <div class="result-box" id="result-box" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">
       <div class="result-svc-tag" id="result-svc-tag"> 居家清潔</div>
       <div class="result-range">
-        <div class="result-min-max" id="result-range">$2,500</div>
+        <div class="result-min-max" id="result-range"></div>
         <div class="result-unit" id="result-unit">元（含工資＋耗材，不另收費）</div>
       </div>
       <div class="result-note-bar" id="result-note">
@@ -279,7 +285,7 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
   <div class="sh">
     <span class="slabel">收費說明</span>
     <h2 class="stitle">各項服務收費說明</h2>
-    <p class="sdesc">所有費用包工計算，施工中不追加</p>
+    <p class="sdesc">一般居家清潔按時數估算；其他服務依各項收費說明</p>
   </div>
   <div style="max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px">
 
@@ -289,9 +295,10 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
         <strong style="font-size:14px;color:var(--ink)">居家清潔（按時計算）</strong>
       </div>
       <div style="font-size:13px;color:var(--mid);line-height:1.7">
-        • 4 小時方案：<strong style="color:var(--blue)">$2,500</strong>（約 20 坪以內）<br>
-        • 每增加 1 小時：+$625<br>
-        • 6 小時方案：<strong style="color:var(--blue)">$3,750</strong>｜8 小時方案：<strong style="color:var(--blue)">$5,000</strong><br>
+        • 日常基本維護，基本 4 小時起，清潔用品由潔美淨準備。<br>
+        • 平日 4 小時：<strong style="color:var(--blue)">$2,500</strong>；平日加時每小時 $625。<br>
+        • 平日 6 小時 $3,750；8 小時 $5,000。<br>
+        • 2026/12/20～2027/02/20（含首尾）：<strong style="color:var(--blue)">年前 4 小時 $3,000</strong>。年前加時、加項與期間以外的假日請先詢問。<br>
         • 含：全室清掃、廚房、衛浴、窗台<br>
         • 不含：冰箱內部、烤箱內部（可加購）
       </div>
@@ -426,6 +433,23 @@ footer a{color:#7DD3FC;text-decoration:none;display:inline-flex;align-items:cent
 var currentSvc = 'home';
 var currentSize = 20;
 var activeExtras = {};
+var serviceDateInput = document.getElementById('service-date');
+var dateParts = new Intl.DateTimeFormat('en', {
+  timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+}).formatToParts(new Date());
+function taipeiDatePart(name) {
+  return dateParts.find(function(part) { return part.type === name; }).value;
+}
+serviceDateInput.value = taipeiDatePart('year') + '-' + taipeiDatePart('month') + '-' + taipeiDatePart('day');
+serviceDateInput.addEventListener('input', function() {
+  document.getElementById('result-box').classList.remove('show');
+  serviceDateInput.removeAttribute('aria-invalid');
+});
+function homeRate(date) {
+  if (date >= '2026-12-20' && date <= '2027-02-20') return 'season';
+  var weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+  return weekday === 0 || weekday === 6 ? 'weekend' : 'weekday';
+}
 
 var SVC_CONFIG = {
   home: {
@@ -442,7 +466,7 @@ var SVC_CONFIG = {
     },
     detail: function(sz, r) {
       return '<strong>估算依據：</strong> ' + sz + ' 坪 → 約需 ' + r.hours + ' 小時<br>'
-           + '基本 4 小時 $2,500，6 小時 $3,750、8 小時 $5,000，每增加 1 小時 +$625<br>'
+           + '平日基本 4 小時 $2,500，6 小時 $3,750、8 小時 $5,000，每增加 1 小時 +$625<br>'
            + '<strong>含：</strong>全室清掃、廚房、衛浴、窗台、家電外部';
     },
     extras: [
@@ -560,6 +584,7 @@ function selectSvc(btn, svc) {
   btn.classList.add('active');
   btn.setAttribute('aria-pressed', 'true');
   currentSvc = svc;
+  document.getElementById('service-date-field').hidden = currentSvc !== 'home';
   activeExtras = {};
   var cfg = SVC_CONFIG[svc];
   document.getElementById('svc-hint').textContent = cfg.hint;
@@ -619,19 +644,23 @@ function formatMoney(n) {
   return '$' + n.toLocaleString('zh-TW');
 }
 
-function updateEstimateBookingLink(cfg, size, totalLo, totalHi) {
+function updateEstimateBookingLink(cfg, size, totalLo, totalHi, date, inquiryNote) {
   var link = document.getElementById('estimate-booking-link');
   if (!link) return;
   var params = new URLSearchParams();
   params.set('service', cfg.label);
   params.set('size', size + (currentSvc === 'sofa' ? '組件／坪' : '坪'));
-  params.set('estimate_low', totalLo);
-  params.set('estimate_high', totalHi);
+  if (date) params.set('time', date);
+  if (!inquiryNote) {
+    params.set('estimate_low', totalLo);
+    params.set('estimate_high', totalHi);
+  }
   params.set('source', 'calculator');
-  params.set('note', '我已使用費用試算器，估算範圍約 ' + formatMoney(totalLo) + ' ~ ' + formatMoney(totalHi) + '，請協助確認正式報價。');
+  params.set('note', inquiryNote || ('我已使用費用試算器，估算範圍約 ' + formatMoney(totalLo) + ' ~ ' + formatMoney(totalHi) + '，請協助確認正式報價。'));
+  link.textContent = inquiryNote ? '帶入日期與坪數，詢問正式報價' : '傳送估算結果給師傅確認正式報價';
   link.href = '/?' + params.toString() + '#booking-form';
   link.onclick = function() {
-    if (window.jmjTrack) {
+    if (window.jmjTrack && !inquiryNote) {
       jmjTrack.event('estimate_booking_click', {
         service_type: cfg.label,
         property_size: size,
@@ -649,6 +678,13 @@ function calculate() {
   document.getElementById('size-display').textContent = currentSize;
 
   var cfg = SVC_CONFIG[currentSvc];
+  var date = currentSvc === 'home' ? serviceDateInput.value : '';
+  if (currentSvc === 'home' && !date) {
+    serviceDateInput.setAttribute('aria-invalid', 'true');
+    serviceDateInput.reportValidity();
+    return;
+  }
+  var period = date ? homeRate(date) : '';
   var r = cfg.calc(currentSize);
   var extraLo = 0, extraHi = 0;
   Object.values(activeExtras).forEach(function(a) { extraLo += a[0]; extraHi += a[1]; });
@@ -656,19 +692,40 @@ function calculate() {
   var totalLo = r.lo + extraLo;
   var totalHi = r.hi + extraHi;
 
-  document.getElementById('result-svc-tag').textContent = cfg.label + '・' + currentSize + (currentSvc === 'sofa' ? ' 組件／坪' : ' 坪');
-  document.getElementById('result-range').textContent = totalLo === totalHi ? formatMoney(totalLo) : formatMoney(totalLo) + ' ~ ' + formatMoney(totalHi);
-  document.getElementById('result-unit').textContent = cfg.unit;
-  document.getElementById('result-detail').innerHTML = cfg.detail(currentSize, r)
+  var inquiryNote = '';
+  var unit = cfg.unit;
+  var detail = cfg.detail(currentSize, r)
     + (extraLo > 0 ? '<br><br><strong>加項：</strong>+' + formatMoney(extraLo) + '~' + formatMoney(extraHi) : '');
-  updateEstimateBookingLink(cfg, currentSize, totalLo, totalHi);
+  var note = '以上為估算範圍，實際報價以現場或照片評估為準。';
+  if (period === 'season') {
+    totalLo = totalHi = 3000;
+    unit = '年前基本 4 小時（清潔用品由潔美淨準備）';
+    detail = '所選日期適用年前價。一般居家清潔為日常基本維護，基本 4 小時起。';
+    if (r.hours > 4 || Object.keys(activeExtras).length > 0) {
+      inquiryNote = '我想詢問年前居家清潔。基本 4 小時 NT$3,000，請依坪數、所需時數與加項確認正式價格。';
+      detail = '年前基本 4 小時為 NT$3,000。此需求可能超過基本時數，或含加項，請先詢問總價。';
+    }
+    note = '年前期間：2026/12/20～2027/02/20（含首尾）。加時與加項不直接套用平日費率。';
+  } else if (period === 'weekend') {
+    inquiryNote = '我想詢問一般居家清潔的假日價格，請依日期及需求確認正式報價。';
+    detail = '所選日期為年前期間以外的週末，不直接套用平日費率。';
+    note = '假日的費用與可安排時間，請先詢問。';
+  } else if (period === 'weekday') {
+    note = '此為平日估算，不適用國定假日或其他特別日期；請以客服確認為準。';
+  }
+  document.getElementById('result-svc-tag').textContent = cfg.label + '・' + currentSize + (currentSvc === 'sofa' ? ' 組件／坪' : ' 坪') + (date ? '・' + date : '');
+  document.getElementById('result-range').textContent = inquiryNote ? '請先詢價' : totalLo === totalHi ? formatMoney(totalLo) : formatMoney(totalLo) + ' ~ ' + formatMoney(totalHi);
+  document.getElementById('result-unit').textContent = inquiryNote ? '' : unit;
+  document.getElementById('result-note').textContent = note;
+  document.getElementById('result-detail').innerHTML = detail;
+  updateEstimateBookingLink(cfg, currentSize, totalLo, totalHi, date, inquiryNote);
 
   var resultBox = document.getElementById('result-box');
   resultBox.classList.add('show');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   resultBox.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
   resultBox.focus({ preventScroll: true });
-  if (window.jmjTrack) {
+  if (window.jmjTrack && !inquiryNote) {
     jmjTrack.calc({
       service_type: cfg.label,
       property_size: currentSize,
