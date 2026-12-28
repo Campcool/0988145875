@@ -4,6 +4,31 @@ import { checkVisitorJourney } from './visitor-journey-check.mjs'
 
 const events = page => page.evaluate(() => Array.from(window.dataLayer || []).filter(x => x[0] === 'event').map(x => ({ name:x[1], params:x[2] })))
 await run(async (page, base, width, output, browser) => {
+  // GSC local intent: test the new native links and visible price copy.
+  for (const slug of ['keelung', 'yilan']) {
+    const region = `${base}/${slug}.html`
+    for (const [label, target] of [
+      ['居家清潔費用', 'home-cleaning'], ['裝潢細清費用', 'post-renovation-cleaning'], ['退租入住清潔', 'move-in-out-cleaning']
+    ]) {
+      await page.goto(region)
+      assert.match(await page.locator('.card').first().innerText(), /年前 4 小時 \$3,000/)
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+      const entry = page.getByRole('link', { name: label, exact: true })
+      assert(await entry.isVisible())
+      assert.equal(await entry.getAttribute('href'), `/${target}.html`)
+      await entry.click()
+      await page.waitForURL(`${base}/${target}.html`)
+      assert(await page.locator('h1').isVisible())
+      if (target === 'post-renovation-cleaning') {
+        const example = page.getByText('20坪的裝潢細清費用怎麼估？', { exact: true })
+        await example.click()
+        const answer = page.locator('details[open]').filter({ has: example })
+        assert.match(await answer.innerText(), /約8,000至12,000元/)
+        assert.match(await answer.innerText(), /約14,000至20,000元/)
+        assert.match(await answer.innerText(), /不是固定報價/)
+      }
+    }
+  }
   for (const slug of ['home-cleaning', 'post-renovation-cleaning', 'move-in-out-cleaning']) {
     await page.goto(`${base}/${slug}.html`)
     assert.equal(await page.locator('h1').count(), 1)
